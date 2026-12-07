@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.apex.racing.android'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'com.apex.racing.mobile'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.2.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+        resources { excludes += ['META-INF/DEPENDENCIES', 'META-INF/NOTICE', 'META-INF/LICENSE'] }
+    }
+}
+
+configurations { natives }
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-android:${rootProject.ext.gdxVersion}"
+    natives "com.badlogicgames.gdx:gdx-platform:${rootProject.ext.gdxVersion}:natives-armeabi-v7a"
+    natives "com.badlogicgames.gdx:gdx-platform:${rootProject.ext.gdxVersion}:natives-arm64-v8a"
+    natives "com.badlogicgames.gdx:gdx-platform:${rootProject.ext.gdxVersion}:natives-x86_64"
+}
+
+// The libGDX native artifacts are JAR archives. Extract the .so files into
+// Android's ABI-specific jniLibs directories instead of copying the JAR itself.
+tasks.register('copyAndroidNatives') {
+    doLast {
+        def abiBySuffix = [
+            'natives-armeabi-v7a.jar': 'armeabi-v7a',
+            'natives-arm64-v8a.jar': 'arm64-v8a',
+            'natives-x86_64.jar': 'x86_64'
+        ]
+        configurations.natives.files.each { artifact ->
+            def abi = abiBySuffix.find { suffix, value -> artifact.name.endsWith(suffix) }?.value
+            if (abi != null) {
+                copy {
+                    from zipTree(artifact)
+                    include '*.so'
+                    into file("$projectDir/src/main/jniLibs/$abi")
+                }
+            }
+        }
+    }
+}
+
+tasks.named('preBuild').configure { dependsOn tasks.named('copyAndroidNatives') }

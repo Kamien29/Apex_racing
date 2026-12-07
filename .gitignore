@@ -1,0 +1,28 @@
+# Android / Gradle
+.gradle/
+**/build/
+**/.gradle/
+local.properties
+*.iml
+.idea/
+.cxx/
+.externalNativeBuild/
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+*.jks
+*.keystore
+
+# Node / Vercel
+node_modules/
+.vercel/
+backend/.env
+backend/.env.local
+.env
+.env.*.local
+
+# Temporary tests
+.tmp-physics-classes/
+android/androidApp/src/main/jniLibs/

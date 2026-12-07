@@ -1,0 +1,35 @@
+name: Apex Racing checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify physics and API
+        run: ./tools/check-project.sh
+      - name: Install Android SDK packages
+        uses: android-actions/setup-android@v3
+      - name: Install Android API 37
+        run: sdkmanager "platforms;android-37" "platform-tools"
+      - name: Build debug APK
+        run: ./android/gradlew :androidApp:assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apex-racing-debug-apk
+          path: android/androidApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

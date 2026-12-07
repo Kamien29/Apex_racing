@@ -1,0 +1,7 @@
+plugins {
+    id 'com.android.application' version '9.5.0' apply false
+}
+
+ext {
+    gdxVersion = '1.14.2'
+}
